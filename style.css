@@ -1,0 +1,30 @@
+* { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+body { background: #f4f4f9; display: flex; justify-content: center; padding: 20px; margin: 0; }
+#app { width: 100%; max-width: 600px; background: white; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); padding: 30px; }
+.tela { display: none; }
+.tela.ativa { display: block; }
+h1, h2 { color: #333; text-align: center; }
+.campo { margin-bottom: 15px; }
+.campo label { display: block; margin-bottom: 5px; font-weight: 600; color: #555; }
+.campo input, .campo select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 16px; }
+.btn-primario, .btn-secundario { width: 100%; padding: 12px; border: none; border-radius: 6px; font-size: 16px; cursor: pointer; transition: 0.2s; margin-top: 10px; }
+.btn-primario { background: #2e7d32; color: white; }
+.btn-primario:hover { background: #1b5e20; }
+.btn-secundario { background: #e0e0e0; color: #333; }
+.btn-secundario:hover { background: #bdbdbd; }
+.quiz-header { display: flex; justify-content: space-between; font-size: 14px; color: #666; margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+.legenda { background: #e8f5e9; padding: 10px; border-radius: 6px; margin-bottom: 15px; font-size: 14px; text-align: center; color: #1b5e20; }
+.legenda-enarmonia { display: block; font-size: 12px; color: #555; margin-top: 4px; }
+#pergunta-texto { font-size: 20px; text-align: center; margin: 20px 0; color: #222; min-height: 60px; }
+#opcoes-container { display: flex; flex-direction: column; gap: 10px; }
+.opcao-btn { padding: 12px; border: 2px solid #ddd; background: white; border-radius: 8px; font-size: 16px; cursor: pointer; text-align: left; transition: 0.2s; }
+.opcao-btn:hover { border-color: #2e7d32; background: #f1f8e9; }
+.opcao-btn.correta { border-color: #2e7d32; background: #c8e6c9; }
+.opcao-btn.errada { border-color: #c62828; background: #ffcdd2; }
+.opcao-btn:disabled { cursor: default; opacity: 0.7; }
+.feedback { margin-top: 15px; font-weight: 600; text-align: center; min-height: 24px; }
+.feedback.sucesso { color: #2e7d32; }
+.feedback.erro { color: #c62828; }
+#tela-resultado { text-align: center; }
+#input-relatorio { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-family: monospace; margin: 10px 0; }
+.nota-pequena { font-size: 12px; color: #888; margin-top: 20px; }
