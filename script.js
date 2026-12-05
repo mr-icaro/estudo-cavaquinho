@@ -33,7 +33,7 @@ const afinacao = ['D', 'B', 'G', 'D'];
 // 2. CONFIGURAÇÃO DO GOOGLE APPS SCRIPT
 // ============================================================
 // ⚠️ SUBSTITUA PELA URL GERADA APÓS O DEPLOY
-const GAS_URL = 'COLE_AQUI_SUA_URL_DO_APPS_SCRIPT';
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbwRrGgYwQth2NNJeWoMjLqroEWq4LS6k1b8zTxcIl9nZNkiQRzFfpgmcSOn6W2BRDb-Hg/exec';
 
 // ============================================================
 // 3. ESTADO DO JOGO
@@ -235,7 +235,7 @@ function gerarRelatorio(dados) {
 // 6. ENVIO PARA O GOOGLE SHEETS
 // ============================================================
 async function enviarParaGoogleSheets(dados) {
-    if (!GAS_URL || GAS_URL === 'https://script.google.com/macros/s/AKfycbwRrGgYwQth2NNJeWoMjLqroEWq4LS6k1b8zTxcIl9nZNkiQRzFfpgmcSOn6W2BRDb-Hg/exec') {
+    if (!GAS_URL || GAS_URL === 'COLE COLE_AQUI_SUA_URL_DO_APPS_SCRIPT') {
         console.warn('URL do Google Apps Script não configurada. Dados não enviados.');
         return;
     }
