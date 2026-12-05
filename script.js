@@ -103,7 +103,7 @@ function sortearPergunta() {
         const opcoes = gerarOpcoesCifras(pos.cifra, faseNaturais);
         return {
             tipo,
-            pergunta: `Na ${pos.corda}ª corda, casa ${pos.casa}, qual cifra encontramos?`,
+            pergunta: `Na ${pos.corda}ª corda, casa ${pos.casa}, qual nota encontramos?`,
             opcoes,
             correta: pos.cifra
         };
@@ -121,7 +121,7 @@ function sortearPergunta() {
     opcoes.sort(() => Math.random() - 0.5);
     return {
         tipo,
-        pergunta: `Qual cifra representa a mesma altura sonora que "${entrada.cifra}" (${entrada.nome})?`,
+        pergunta: `Qual nota representa a mesma altura sonora que "${entrada.cifra}" (${entrada.nome})?`,
         opcoes,
         correta: entrada.enarmonia
     };
@@ -235,7 +235,7 @@ function gerarRelatorio(dados) {
 // 6. ENVIO PARA O GOOGLE SHEETS
 // ============================================================
 async function enviarParaGoogleSheets(dados) {
-    if (!GAS_URL || GAS_URL === 'COLE_AQUI_SUA_URL_DO_APPS_SCRIPT') {
+    if (!GAS_URL || GAS_URL === 'https://script.google.com/macros/s/AKfycbwRrGgYwQth2NNJeWoMjLqroEWq4LS6k1b8zTxcIl9nZNkiQRzFfpgmcSOn6W2BRDb-Hg/exec') {
         console.warn('URL do Google Apps Script não configurada. Dados não enviados.');
         return;
     }
