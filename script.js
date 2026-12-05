@@ -44,6 +44,7 @@ let acertos = 0;
 let erros = 0;
 let totalPerguntas = 10;
 let perguntasRespondidas = 0;
+let timerProxima = null;
 
 // ============================================================
 // 4. GERAÇÃO DE PERGUNTAS
@@ -158,18 +159,27 @@ function gerarOpcoesCifras(correta, apenasNaturais = false) {
 }
 
 // ============================================================
-// 5. LÓGICA DO QUIZ
+// 5. LÓGICA DO QUIZ (com auto-avanço no acerto)
 // ============================================================
 function carregarPergunta() {
+    if (timerProxima) { clearTimeout(timerProxima); timerProxima = null; }
+
     if (perguntasRespondidas >= totalPerguntas) return finalizarSessao();
+
     perguntaAtual = sortearPergunta();
     document.getElementById('pergunta-texto').textContent = perguntaAtual.pergunta;
+
     const container = document.getElementById('opcoes-container');
     container.innerHTML = '';
+
     const feedback = document.getElementById('feedback');
     feedback.textContent = '';
     feedback.className = 'feedback';
     document.getElementById('btn-proxima').style.display = 'none';
+
+    // Atualiza barra de progresso
+    const pct = (perguntasRespondidas / totalPerguntas) * 100;
+    document.getElementById('progresso-barra').style.width = pct + '%';
 
     perguntaAtual.opcoes.forEach(opcao => {
         const btn = document.createElement('button');
@@ -183,6 +193,7 @@ function carregarPergunta() {
 function responder(opcao, btn) {
     const botoes = document.querySelectorAll('.opcao-btn');
     botoes.forEach(b => { b.disabled = true; });
+
     const acertou = opcao === perguntaAtual.correta;
     const feedback = document.getElementById('feedback');
 
@@ -191,6 +202,13 @@ function responder(opcao, btn) {
         feedback.textContent = '✅ Correto!';
         feedback.className = 'feedback sucesso';
         acertos++;
+
+        registrarResposta(opcao, true);
+        timerProxima = setTimeout(() => {
+            timerProxima = null;
+            carregarPergunta();
+        }, 2000);
+
     } else {
         btn.classList.add('errada');
         botoes.forEach(b => {
@@ -199,8 +217,15 @@ function responder(opcao, btn) {
         feedback.textContent = `❌ Errado. A resposta correta é: ${perguntaAtual.correta}`;
         feedback.className = 'feedback erro';
         erros++;
+
+        registrarResposta(opcao, false);
+        document.getElementById('btn-proxima').style.display = 'block';
     }
 
+    document.getElementById('placar').textContent = `Acertos: ${acertos} | Erros: ${erros}`;
+}
+
+function registrarResposta(opcao, acertou) {
     aluno.respostas.push({
         tipo: perguntaAtual.tipo,
         pergunta: perguntaAtual.pergunta,
@@ -209,33 +234,26 @@ function responder(opcao, btn) {
         acertou,
         timestamp: new Date().toISOString()
     });
-
     perguntasRespondidas++;
-    document.getElementById('placar').textContent = `Acertos: ${acertos} | Erros: ${erros}`;
-    document.getElementById('btn-proxima').style.display = 'block';
 }
 
 function finalizarSessao() {
     enviarParaGoogleSheets(aluno);
-    const codigo = gerarRelatorio(aluno);
+
+    const pct = Math.round((acertos / totalPerguntas) * 100);
     document.getElementById('resumo-resultado').innerHTML =
-        `Você acertou <strong>${acertos}</strong> de <strong>${totalPerguntas}</strong> perguntas.<br><br>` +
-        `Código do relatório (copie e envie ao professor):<br>` +
-        `<textarea readonly style="width:100%; height:80px; margin-top:8px; font-size:12px;">${codigo}</textarea>`;
+        `Você acertou <strong>${acertos}</strong> de <strong>${totalPerguntas}</strong> perguntas ` +
+        `(<strong>${pct}%</strong>).`;
+
     document.getElementById('tela-quiz').classList.remove('ativa');
     document.getElementById('tela-resultado').classList.add('ativa');
-}
-
-function gerarRelatorio(dados) {
-    const json = JSON.stringify(dados);
-    return btoa(unescape(encodeURIComponent(json)));
 }
 
 // ============================================================
 // 6. ENVIO PARA O GOOGLE SHEETS
 // ============================================================
 async function enviarParaGoogleSheets(dados) {
-    if (!GAS_URL || GAS_URL === 'COLE COLE_AQUI_SUA_URL_DO_APPS_SCRIPT') {
+    if (!GAS_URL || GAS_URL === 'COLE_AQUI_SUA_URL_DO_APPS_SCRIPT') {
         console.warn('URL do Google Apps Script não configurada. Dados não enviados.');
         return;
     }
@@ -264,10 +282,13 @@ async function enviarParaGoogleSheets(dados) {
 document.getElementById('btn-comecar').addEventListener('click', () => {
     const nome = document.getElementById('nome-aluno').value.trim();
     if (!nome) { alert('Por favor, digite seu nome.'); return; }
+
     aluno = { nome, nivel: 'iniciante', respostas: [], inicio: new Date().toISOString() };
     acertos = 0; erros = 0; perguntasRespondidas = 0;
+
     document.getElementById('info-aluno').textContent = `Aluno: ${nome}`;
     document.getElementById('placar').textContent = `Acertos: 0 | Erros: 0`;
+
     document.getElementById('tela-inicio').classList.remove('ativa');
     document.getElementById('tela-quiz').classList.add('ativa');
     carregarPergunta();
@@ -278,31 +299,4 @@ document.getElementById('btn-proxima').addEventListener('click', carregarPergunt
 document.getElementById('btn-reiniciar').addEventListener('click', () => {
     document.getElementById('tela-resultado').classList.remove('ativa');
     document.getElementById('tela-inicio').classList.add('ativa');
-});
-
-// Painel do Professor (acessível via URL: .../#professor)
-if (window.location.hash === '#professor') {
-    document.getElementById('tela-inicio').classList.remove('ativa');
-    document.getElementById('tela-professor').classList.add('ativa');
-}
-
-document.getElementById('btn-analisar').addEventListener('click', () => {
-    const codigo = document.getElementById('input-relatorio').value.trim();
-    if (!codigo) return;
-    try {
-        const dados = JSON.parse(decodeURIComponent(escape(atob(codigo))));
-        const acertos = dados.respostas.filter(r => r.acertou).length;
-        const total = dados.respostas.length;
-        let html = `<h3>Relatório de ${dados.nome}</h3>`;
-        html += `<p>Acertos: ${acertos} / ${total} (${Math.round(acertos/total*100)}%)</p>`;
-        html += `<p>Data: ${new Date(dados.inicio).toLocaleString()}</p>`;
-        html += '<h4>Detalhes:</h4><ul>';
-        dados.respostas.forEach(r => {
-            html += `<li>${r.acertou ? '✅' : '❌'} ${r.pergunta} → Sua resposta: ${r.dada} (Correta: ${r.correta})</li>`;
-        });
-        html += '</ul>';
-        document.getElementById('resultado-professor').innerHTML = html;
-    } catch (e) {
-        document.getElementById('resultado-professor').innerHTML = '<p style="color:red;">Código inválido.</p>';
-    }
 });

@@ -11,11 +11,13 @@
         <!-- Tela Inicial -->
         <section id="tela-inicio" class="tela ativa">
             <h1>🎸 Teoria Musical para Cavaquinho</h1>
-            <p>Bem-vindo! Vamos memorizar as notas e o braço do cavaquinho.</p>
+            <p class="subtitulo">Vamos exercitar o conhecimento musical</p>
+
             <div class="campo">
                 <label for="nome-aluno">Seu nome:</label>
                 <input type="text" id="nome-aluno" placeholder="Digite seu nome" required>
             </div>
+
             <div class="campo">
                 <label for="nivel">Nível:</label>
                 <select id="nivel">
@@ -23,6 +25,7 @@
                     <!-- Futuramente: <option value="intermediario">Intermediário (Escala Maior e Acordes)</option> -->
                 </select>
             </div>
+
             <button id="btn-comecar" class="btn-primario">Começar Estudo</button>
         </section>
 
@@ -32,15 +35,27 @@
                 <span id="info-aluno"></span>
                 <span id="placar">Acertos: 0 | Erros: 0</span>
             </div>
+
+            <!-- Barra de progresso -->
+            <div class="progresso-container">
+                <div class="progresso-barra" id="progresso-barra"></div>
+            </div>
+
+            <!-- Corpo do quiz -->
             <div class="quiz-corpo">
                 <div id="legenda-referencia" class="legenda">
-                    <strong>Referência:</strong> C=Dó | D=Ré | E=Mi | F=Fá | G=Sol | A=Lá | B=Si
-                    <span class="legenda-enarmonia">(C#=Db, D#=Eb, F#=Gb, G#=Ab, A#=Bb)</span>
+                    <strong>Naturais:</strong> C=Dó | D=Ré | E=Mi | F=Fá | G=Sol | A=Lá | B=Si
+                    <span class="legenda-enarmonia">
+                        <strong>Acidentes:</strong> C#=Dó sustenido | Db=Ré bemol | D#=Ré sustenido | Eb=Mi bemol |
+                        F#=Fá sustenido | Gb=Sol bemol | G#=Sol sustenido | Ab=Lá bemol | A#=Lá sustenido | Bb=Si bemol
+                    </span>
                 </div>
                 <h2 id="pergunta-texto">Carregando pergunta...</h2>
                 <div id="opcoes-container"></div>
                 <div id="feedback" class="feedback"></div>
             </div>
+
+            <!-- Botão Próxima: fora do quiz-corpo, mas dentro da tela-quiz -->
             <button id="btn-proxima" class="btn-primario" style="display:none;">Próxima Pergunta</button>
         </section>
 
@@ -51,16 +66,8 @@
             <button id="btn-reiniciar" class="btn-secundario">Nova Sessão</button>
             <p class="nota-pequena">Seus dados foram enviados para acompanhamento.</p>
         </section>
-
-        <!-- Painel do Professor (Oculto, acessível via URL) -->
-        <section id="tela-professor" class="tela">
-            <h2>👨‍🏫 Painel do Professor</h2>
-            <p>Cole o código de relatório gerado pelo aluno (ou consulte a planilha Google).</p>
-            <textarea id="input-relatorio" placeholder="Cole aqui o código Base64 do relatório..." rows="4"></textarea>
-            <button id="btn-analisar" class="btn-primario">Analisar Relatório</button>
-            <div id="resultado-professor"></div>
-        </section>
     </div>
+
     <script src="script.js"></script>
 </body>
 </html>
